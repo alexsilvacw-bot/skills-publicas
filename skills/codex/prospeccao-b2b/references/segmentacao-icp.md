@@ -13,7 +13,8 @@ Ao montar a segmentação, deixe explícito:
   proxy de tamanho de operação).
 - **o que validar** (cobertura do Apollo no segmento, cargos ambíguos, se o
   decisor real é mesmo aquele).
-- **próxima ação** (revelar faixa A, alargar geografia, criar sinal customizado).
+- **próxima ação** (propor contatos elegíveis para autorização, alargar
+  geografia, criar sinal customizado).
 
 Vender suposição como fato é o jeito mais rápido de queimar crédito.
 
@@ -23,31 +24,36 @@ Um ICP útil tem perfil de **empresa** e perfil de **pessoa**. Filtrar só um la
 traz lixo.
 
 ### Empresa (firmografia + contexto)
-- Atividade-fim: setor + SIC/NAICS (mais preciso que palavra-chave).
+- Atividade-fim: escolha setor, código cadastral, palavra-chave ou outro sinal
+  pela capacidade de identificar a atividade no mercado da rodada.
 - Porte: faixa de funcionários e/ou faturamento compatível com o ticket.
 - Geografia: onde você atende/dá suporte.
 - Modelo: B2B, B2C, canal. Use segmentos de mercado quando fizer sentido.
 - Maturidade/momento: ano de fundação, captação, crescimento de headcount.
 
 ### Pessoa (quem decide)
-- Cargo + senioridade combinados (nunca um só).
-- Área certa (a decisão pode estar em operações, técnica, compras, não no C-level).
+- Use cargo, senioridade e área como sinais de busca. Preserve os possíveis
+  contatos com cargo genérico e área ainda incerta.
+- Identifique as áreas que participam da compra, como operações, técnica ou compras.
 - Localização da pessoa, se diferente da sede importa.
 
 ## Ordem de aplicação dos filtros (do mais barato/forte pro mais fino)
 
-1. Geografia + setor/SIC-NAICS + porte. Funil grosso e gratuito.
-2. Cargo + senioridade. Chega na pessoa certa.
+1. Geografia, porte e filtro escolhido para representar a atividade.
+2. Cargo e senioridade para localizar pessoas. Complemente a busca quando o
+   filtro de área ocultar cargos genéricos.
 3. Sinais de timing (vaga, intenção, crescimento). Adiciona "agora".
 4. Listas/Etapa de CRM. Remove cliente atual e já-prospectado.
 5. Camada de julgamento. O que o filtro não vê.
-6. Portão de qualificação. Revelar só A/B.
+6. Qualificação e autorização. Aplicar a [rubrica A/B/C](qualificacao.md),
+   mantendo os incertos na lista em qualquer faixa.
 
 ## Template de tradução
 
 - Localização da conta: `[geografia autorizada]`
 - Porte: `[faixa compatível com ticket e operação]`
 - Atividade/modelo: `[setor, código, keyword ou sinal com melhor cobertura]`
+- Motivo do filtro: `[por que representa a atividade e o que exclui]`
 - Cargo: `[títulos ligados ao papel de compra]`
 - Senioridade: `[níveis compatíveis com ticket e processo]`
 - Sinal de timing: `[evento observável e janela temporal]`

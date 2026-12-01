@@ -47,12 +47,10 @@ o Apollo mostra o consumo ao usuário.
 
 ## Sinais de intenção e timing (os mais valiosos)
 
-- **Intenção de compra** (pode depender do plano). Seleciona até 6 tópicos entre
-  mais de 200 e retorna High/Medium/Low no nível da conta. O nível compara volume
-  e frequência de consumo com a baseline histórica da própria empresa; não mede
-  propensão absoluta e não identifica a pessoa. Usar como timing/priorização
-  experimental, nunca como prova de compra ou desqualificador. Dados informados
-  como atualizados semanalmente. Ver `apollo-buying-intent.md`.
+- **Intenção de compra**. O limite de tópicos depende do plano da organização.
+  O Apollo exibe `High` ou `Medium` no nível da conta, com atualização semanal.
+  Use para priorizar contas elegíveis e preserve as contas sem sinal exibido.
+  Veja limites, interpretação e calibração em `apollo-buying-intent.md`.
 - **Vagas de emprego** (grátis). Cargos sendo contratados, local da vaga, data.
   Empresa contratando um cargo ligado ao que você vende está montando ou
   expandindo operação agora. Sinal de timing barato e poderoso.
@@ -109,12 +107,14 @@ fonte adequada. Ela retorna evidência, nunca o veredito de intenção.
    fixa. Uma atividade pode atravessar vários CNAEs, favorecendo indústria,
    keywords, sinais operacionais ou buscas combinadas. Validar cobertura com
    contas conhecidas, amostra de precisão e referência externa plausível.
-2. Cargo + senioridade = chega na pessoa certa.
+2. Use cargo e senioridade para localizar pessoas. Inclua os cargos genéricos
+   cuja área ainda estiver incerta.
 3. Intenção/vaga/crescimento = adiciona "agora", não só "fit".
 4. Listas/Etapa = remove cliente atual e já-prospectado.
 5. Camada de julgamento na skill = o que os dados coletados significam.
 6. AI Research = última forma de coletar um fato ausente, nunca de julgar fit.
-7. Gate de reveal: revelar contato só da Tier autorizada.
+7. Antes de revelar contatos, siga a [rubrica A/B/C](qualificacao.md) e a
+   autorização do usuário.
 
 ## AI Research: coleta factual de último recurso
 

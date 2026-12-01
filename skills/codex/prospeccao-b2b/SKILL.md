@@ -15,7 +15,7 @@ description: >-
   A skill permanece exclusivamente no Codex.
 ---
 
-# Prospecção B2B
+# B2B Prospecting Planner (with Apollo)
 
 Essa skill não executa nada, é cérebro. Quem opera as ferramentas é o usuário. O
 papel dela é, a partir do que o usuário quer alcançar, decidir QUAL fonte usar em
@@ -37,7 +37,7 @@ Produzir uma lista qualificada e pronta para ser prospectada por um canal que se
 escolhido posteriormente. Encerrar o trabalho quando houver:
 
 - contas identificadas, deduplicadas e classificadas;
-- pessoas relevantes classificadas por papel de compra;
+- pessoas relevantes e pessoas com papel de compra incerto classificadas;
 - evidências, fontes, timing, confiança, Tier e lacunas registradas;
 - exclusões e `Do Not Prospect` aplicados;
 - dados de contato revelados apenas quando autorizados;
@@ -143,11 +143,12 @@ Templates dos dois no fim deste arquivo.
 ### 4. Recomendar intenção de compra quando relevante
 
 Se buyer intent puder melhorar o timing ou a priorização, considerar o filtro
-**Intenção de compra** do Apollo e sugerir até 6 tópicos com ligação causal clara
-à oferta. Tratar `High`, `Medium` e `Low` como intensidade relativa à baseline da
-própria empresa, nunca como prova de compra, urgência, orçamento ou fit. Como a
-qualidade prática ainda não foi validada, usar inicialmente como sinal
-experimental e calibrar antes de torná-lo gate. Ler
+**Intenção de compra** do Apollo. Propor tópicos disponíveis e ligados à oferta
+dentro do limite do plano da organização. Se o plano ou os tópicos exatos ainda
+forem desconhecidos, propor conceitos e deixar a configuração para confirmação.
+Usar `High` e `Medium` como sinais de pesquisa da conta. A ausência de sinal
+exibido mantém o timing desconhecido pelo Apollo. Preservar o fit e usar o sinal
+para priorização experimental até calibrá-lo. Ler
 `references/apollo-buying-intent.md`.
 
 Combinar intenção com vagas, crescimento, mudanças, tecnologias e demais sinais
@@ -156,18 +157,22 @@ outra fonte adequada entregar o fato necessário.
 
 ### 5. Camada de julgamento (o que o filtro não vê)
 
-O valor que nenhum filtro entrega. Avaliar os dados coletados e apontar o que
-precisa ser validado antes de revelar. AI Research pode coletar evidência ausente,
+O valor que nenhum filtro entrega. Avaliar os dados coletados e indicar quais
+lacunas podem mudar a classificação. AI Research pode coletar evidência ausente,
 mas não julga o lead. Verificar, de forma dependente do ICP, se a empresa exerce a
-atividade relevante, se o porte observado representa a operação, se a necessidade
-é recorrente e se a pessoa selecionada possui escopo compatível com o papel de
-compra. Derivar esses testes do contexto atual; não reutilizar critérios de outro
-projeto ou segmento.
+atividade relevante, se o porte observado representa a operação e se a necessidade
+é recorrente. Para cada pessoa, verificar se o escopo atual tem relação com a
+compra. Numa conta elegível, mantenha o contato quando o escopo for incerto. Um
+gerente sem área identificada entra na lista; um gerente de RH fica fora quando
+está estabelecido que RH não participa da compra. Use os critérios da rodada.
 
 ### 6. Portão de qualificação antes do crédito
 
-Antes de revelar contato, pontue os candidatos com a rubrica de
-`references/qualificacao.md` e revele só os A (e talvez B). Os C não valem crédito.
+Antes de revelar contato, aplique os desqualificadores confirmados e pontue os
+elegíveis com `references/qualificacao.md`. Use A/B/C para priorizar. Mantenha
+todos os contatos elegíveis de papel incerto na lista, inclusive na faixa C e
+quando forem as únicas opções de uma conta. Revele apenas os contatos autorizados
+pelo usuário.
 
 ## O funil em etapas (estrutura padrão dos DOIS modos)
 
@@ -193,16 +198,20 @@ créditos, o Apollo informará o custo ao usuário.
   fit, timing e confiança aos dados coletados. Se faltar um fato decisivo, pedir
   a característica ao Apollo; usar AI Research apenas se não houver outra forma
   de coleta, sempre com saída factual.
-- **Sinal opcional de intenção.** Quando houver tópicos do Apollo próximos à dor
-  ou solução, sugerir até 6 e trazer nível + tópico + data de atualização para a
-  skill. Usar como priorização experimental; ausência ou `Low` não desqualifica.
-- **Etapa 3, coletar e filtrar pessoas.** Só depois das empresas, aplicar cargo,
-  senioridade e demais características úteis, pagas ou não.
+- **Sinal opcional de intenção.** Quando houver tópicos próximos à dor ou solução,
+  propor os que couberem no plano e registrar tópico, nível exibido, data da
+  consulta e data de atualização se disponível. Manter contas elegíveis sem sinal
+  na lista e usar `High` ou `Medium` para priorizar contas com fit semelhante.
+- **Etapa 3, coletar e filtrar pessoas.** Só depois das empresas, usar cargo,
+  senioridade e demais características úteis, pagas ou não. Inclua cargos
+  genéricos de área desconhecida, com busca complementar quando o filtro de área
+  puder ocultá-los.
 - **Etapa 4, qualificar pessoas aqui.** Classificar papel de compra pelos dados
   coletados. Se necessário, pedir ao Apollo evidência factual de responsabilidade;
   nunca pedir que o modelo dele confirme o decisor.
-- **Gate de reveal:** revelar contato somente das pessoas aprovadas pela
-  classificação. O Apollo informa qualquer consumo de créditos antes da ação.
+- **Gate de reveal:** apresentar os contatos elegíveis para autorização, com a
+  prioridade e as lacunas registradas. Inclua os incertos. O Apollo informa
+  qualquer consumo de créditos antes da ação.
 
 Antes de expandir o ICP para segmentos que o usuário não pediu, parar e confirmar.
 Expansão pode ser útil, mas é decisão do usuário, não da IA.
@@ -215,11 +224,15 @@ O resultado final da missão é uma lista ou especificação de lista com, no m�
 Account: nome, domínio, identidade, segmento e geografia
 Account qualification: fit, timing, valor, confiança, Tier e desqualificadores
 Evidence: fatos, fontes, datas, conflitos e lacunas
-Person: nome, cargo atual, senioridade e papel de compra
+Person: nome, cargo atual, senioridade, papel de compra e confiança da classificação
 Contact readiness: campos disponíveis, status de reveal e restrições
 Operational status: Qualified | Needs Evidence | Do Not Prospect
 Channel: Not selected — downstream decision
 ```
+
+Em uma conta qualificada, registre o papel como `incerto` quando a dúvida for
+sobre a função da pessoa. Use `Qualified` se os demais critérios da rodada forem
+atendidos. Registre no campo de contato se a revelação ainda depende de autorização.
 
 Não adicionar colunas de copy, assunto, opener, abordagem ou cadência.
 
@@ -239,14 +252,16 @@ Execute nesta ordem:
 2. Envie os dados coletados para qualificação aqui. Se faltar um fato decisivo,
    peça ao Apollo a característica, não um veredito; use AI Research só como
    última forma de coleta.
-3. Só então selecione CARGOS (cargo + senioridade
-   + sinal de vaga).
+3. Só então selecione CARGOS (cargo + senioridade + sinal de vaga).
+   Preserve também os cargos genéricos cuja área estiver incerta.
 4. Envie os campos brutos para a skill classificar o papel de compra.
-5. Defina a Tier A/B/C aqui e revele contato só da Tier autorizada.
+5. Aplique os desqualificadores confirmados e defina a Tier A/B/C.
+   Mantenha os incertos em qualquer faixa. Revele apenas os contatos autorizados.
 6. Se AI Research for inevitável para coletar um fato, entregue a coluna pronta.
    Não calcule créditos; o Apollo informará o consumo.
-7. Quando buyer intent for relevante, proponha até 6 tópicos do Apollo e explique
-   como High/Medium/Low alteram apenas timing/prioridade até o sinal ser calibrado.
+7. Quando buyer intent for relevante, proponha tópicos de acordo com o plano e
+   explique como High e Medium alteram o timing ou a prioridade. Preserve a
+   elegibilidade das contas sem sinal.
 8. Encerre com a lista qualificada. Não escolha canal nem produza mensagens,
    emails, roteiros, cadências ou sequências.
 
@@ -258,7 +273,8 @@ Pergunta pra responder: [a decisão estratégica que o prompt deve destravar]
 SEGMENTAÇÃO SUGERIDA — [segmento] / [geografia]
 
 ETAPA 1 — Coleta e filtros de empresas
-1. SIC/NAICS = [...]   → corta: [que lead ruim]
+1. Filtro escolhido = [setor, palavra-chave, tecnologia, sinal ou código cadastral]
+   Motivo da escolha = [por que representa a atividade e o que exclui]
 2. Localização / porte / vaga = [...]   → corta: [...]
 (expandir vertical novo só com o OK do usuário)
 
@@ -269,6 +285,7 @@ ETAPA 2 — Qualificar empresas na skill
 
 ETAPA 3 — Coleta e filtros de pessoas
 3. Cargo = [...]; Senioridade = [...]; Vaga = [...]   → corta: [...]
+   Preservar candidatos com cargo genérico e área incerta.
 
 ETAPA 4 — Qualificar pessoas na skill
 - Campos brutos = [...]
@@ -279,12 +296,13 @@ Sinais para coletar (se intenção for central):
 - [gatilhos a combinar aqui como proxy de buyer intent]
 
 INTENÇÃO DE COMPRA DO APOLLO (se houver tópicos causalmente relevantes):
-- Tópicos, até 6 = [...]
-- Níveis a incluir = [High | Medium | Low]
-- Uso = [priorização experimental; nunca desqualificador isolado]
+- Plano e limite de tópicos = [...]
+- Tópicos confirmados na interface ou conceitos a confirmar = [...]
+- Sinal observado = [High | Medium | sem sinal exibido]
+- Uso = [priorização experimental de contas com fit semelhante]
 - Validação = [como comparar o sinal com evidência real e resultado comercial]
 GATE DE REVEAL:
-- Revele contato SÓ da Tier A (e da B já checada no olho). Descarte C.
+- Aplique a rubrica A/B/C, mantenha os incertos e revele apenas os contatos autorizados.
 RESULTADO FINAL:
 - Lista qualificada e pronta para handoff.
 - Canal = Not selected — downstream decision.
@@ -304,9 +322,10 @@ o Apollo pode complementar empresas, coletar sinais e encontrar pessoas:
 3. No Apollo, importe ou busque a lista por domínio; complemente firmografia,
    sinais e campos que ajudem a qualificação na skill.
 4. Busque pessoas por cargo + senioridade e traga os campos brutos para a skill.
-5. Revele contato somente depois da classificação.
-Atalho: pra empresa pequena, o quadro societário (sócios) da Receita já é o
-decisor, pode dispensar o Apollo.
+5. Revele os contatos autorizados depois da classificação.
+Em empresa pequena, use o quadro societário da Receita para incluir os sócios
+como responsáveis presumidos. Se houver dois sócios, mantenha os dois como
+opções. Registre separadamente qualquer papel específico que a evidência confirmar.
 ```
 
 Saída padrão é TEXTO na própria conversa (o prompt ou a estratégia, em bloco
@@ -373,8 +392,8 @@ fonte; o Apollo informa disponibilidade e consumo ao usuário.
 - Leia `references/apollo-filtros.md` ao recomendar filtros, campos, sinais ou
   recursos do Apollo.
 - Leia `references/apollo-buying-intent.md` ao decidir se sugere Intenção de
-  compra, selecionar até 6 tópicos, interpretar High/Medium/Low ou calibrar a
-  confiabilidade do sinal.
+  compra, selecionar tópicos conforme o plano, interpretar os níveis exibidos ou
+  calibrar a confiabilidade do sinal.
 - Leia `references/segmentacao-icp.md` ao traduzir o ICP em um stack de filtros
   e separar o que sabemos, assumimos e precisamos validar.
 - Leia `references/qualificacao.md` ao pontuar leads e definir o portão A/B/C

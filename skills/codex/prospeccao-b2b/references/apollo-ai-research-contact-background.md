@@ -119,7 +119,8 @@ melhorar a descoberta de empresas.
 Executar nesta ordem:
 
 1. aprovar a empresa no gate de conta;
-2. aplicar cargo, senioridade, área e demais filtros fixos;
+2. usar cargo, senioridade e área para buscar candidatos, incluindo cargos
+   genéricos de área desconhecida;
 3. obter campos brutos dos candidatos;
 4. classificar papel de compra e força da evidência na skill;
 5. pedir evidência adicional somente para pessoas ambíguas cuja classificação
@@ -176,6 +177,13 @@ A skill deve mapear a pessoa para um papel de compra:
 - usuário;
 - sem relação;
 - incerto.
+
+Em contas elegíveis, mantenha na lista todo contato com papel incerto, inclusive
+quando for a única opção. Use `sem relação` quando houver evidência de que a função
+está fora daquela compra e exclua a pessoa antes de atribuir a faixa. Em empresas
+pequenas, inclua todos os sócios como responsáveis presumidos e registre qualquer
+papel específico sustentado por evidência. Priorize os contatos elegíveis pela
+[rubrica A/B/C](qualificacao.md).
 
 Avaliar separadamente:
 
