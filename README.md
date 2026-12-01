@@ -1,10 +1,10 @@
 # Skills públicas
 
-Skills em português para estruturar brainstorms, pesquisas e prospecção B2B.
+Skills para estruturar brainstorms, pesquisas e prospecção B2B.
 
 | Skill | Para que serve | Variantes |
 | --- | --- | --- |
-| [Brainstorm](skills/codex/skill-brainstorm/SKILL.md) | Define o briefing, explora o problema por ângulos diferentes e sintetiza as opções. | Codex, Agents e Claude |
+| [Brainstormy](docs/brainstormy.md) | A structured brainstorm with a confirmed brief, multiple lenses, and a practical deliverable. | Codex, Agents, and Claude Code |
 | [Pesquisa Alex](skills/codex/pesquisa-alex/SKILL.md) | Estrutura pesquisas com perguntas decisivas, fontes rastreáveis e etapas de revisão. | Codex, Agents e Claude |
 | [Prospecção B2B](skills/codex/prospeccao-b2b/SKILL.md) | Planeja a descoberta e a qualificação de empresas e decisores e prepara a lista para a próxima etapa. | Codex |
 
