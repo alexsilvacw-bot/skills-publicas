@@ -1,0 +1,8 @@
+field_categories:
+  - category: Reporting workflow
+    description: Export options from saved reports
+    fields:
+      - name: csv_export
+        description: Whether the saved-report documentation confirms CSV export
+        detail_level: brief
+        required: true

@@ -1,0 +1,41 @@
+{
+  "item_id": "I01",
+  "item_name": "Atlas Reports",
+  "fields": {
+    "csv_export": "Documented for saved reports."
+  },
+  "sources": [
+    {
+      "source_id": "S01",
+      "title": "Atlas Reports saved reports",
+      "path": "atlas.md"
+    }
+  ],
+  "question_dispositions": [],
+  "critical_claims": [
+    {
+      "claim_id": "C01",
+      "claim_text": "Atlas Reports can export saved reports as CSV.",
+      "decision_question_ids": [
+        "Q01"
+      ],
+      "claim_role": "answer",
+      "critical": true,
+      "criticality_source": "brief",
+      "source_id": "S01",
+      "evidence_quote": "You can export any saved report as a CSV file.",
+      "evidence_location": {
+        "line": 3
+      },
+      "quote_match": "unchecked",
+      "semantic_support": "full",
+      "reviewed_by": {
+        "type": "human",
+        "id": "fictional-reviewer",
+        "protocol": "fictional-worked-example",
+        "reviewed_at": "2026-12-01"
+      },
+      "limitations": []
+    }
+  ]
+}

@@ -12,15 +12,26 @@ Create `handoff/` beside the confirmed `outline.yaml`. Snapshot the exact approv
 
 Include the following bundled files from `assets/handoff/`:
 
-- `outline.yaml` and `fields.yaml`;
+- the confirmed `outline.yaml` and `fields.yaml`;
 - `contract.md`;
 - `deep-SKILL.md` plus `discover-SKILL.md` so the deep executor can perform logged evidence enrichment;
 - `report-SKILL.md` and `report-routing.md` only when reporting is also delegated;
 - `validate_research.py` and `validate_discovery.py` as the validators required by those phases;
 - `EXECUTE.md` containing the phase order, inputs, working-directory rules, validation commands, stop conditions, expected outputs, and a ready-to-paste instruction for the external executor;
-- `handoff-manifest.json` listing every packaged file, its SHA-256 hash, its role, the confirmed executor, surface and model when applicable, creation time, and `deep` as the first pending phase.
+- `handoff-manifest.json` listing every payload file, its package-relative path, SHA-256 and role, the confirmed executor, surface and model when applicable, creation time, and `deep` as the first pending phase. Omit the manifest itself from its checksum list.
 
-When discovery is already complete, also provide the source manifest, discovery validation summary, candidate register, and corpus access instructions. Include the corpus itself or an unambiguous accessible path. Never mark a handoff ready if the external executor cannot access the authorized evidence.
+When discovery is complete, include the entire authorized `discovery/` directory. The recipient needs the following files to revalidate and enrich without access to the original workspace.
+
+- `run-config.json`
+- `search-log.jsonl`
+- `candidates.json`
+- `coverage.json`
+- `source-manifest.json`
+- `discovery-summary.md`
+- `validation-summary.json`
+- `corpus/` with all registered snapshots and their relative paths
+
+In the packaged outline, keep `source_manifest: ./discovery/source-manifest.json` and `authorized_corpus: ./discovery/corpus`. Preserve the content and revision of the approved inputs. For an already-authorized local corpus without discovery, include the corpus with a package-relative path or document the shared path that the recipient can access. Confirm access before marking the handoff ready.
 
 Do not create a deep handoff while initial discovery is still pending. Complete the discovery handoff gate first. The deep executor may run later discovery enrichment, but must not start against `pending_discovery` or an unvalidated corpus.
 
@@ -39,4 +50,6 @@ Do not rely on slash commands, tool names, model names, or paths that exist only
 
 ## Deliver and stop
 
-Verify that every manifest path exists and every hash matches. For Claude CLI, also verify that the confirmed model appears consistently in the outline, manifest, and surface-specific adapter. Update `outline.execution_handoff` with `status: ready`, destination details, model when applicable, package path, manifest path, and `first_pending_phase: deep`. Give the user direct file links and the ready-to-paste instruction. Stop the current workflow until the external executor's outputs are returned or the user explicitly changes the execution choice.
+Prepare the package in a separate directory and check it from that directory. If it includes discovery, run `python3 validate_discovery.py --discovery ./discovery` and require `handoff_ready: true`. The supplied validator must find the bundled files and snapshots with the original workspace unavailable. In `EXECUTE.md`, give that preflight command and the research validation command relative to the package root. Specify a Python environment with PyYAML for `validate_research.py`.
+
+Once the preflight passes, set `outline.execution_handoff` to `status: ready` with destination details, model when applicable, package path, manifest path, and `first_pending_phase: deep`. Use `.` for the packaged outline's package path and `./handoff-manifest.json` for its manifest path. Write hashes after finalizing the packaged outline and instructions, then verify every payload path and hash. For Claude CLI, verify that the same confirmed model appears in the outline, manifest, and adapter. Give the user direct links and the ready-to-paste instruction. Stop the current workflow until the external executor's outputs are returned or the user explicitly changes the execution choice.

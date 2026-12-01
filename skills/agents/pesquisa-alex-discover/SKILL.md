@@ -3,7 +3,7 @@ name: pesquisa-alex-discover
 description: Discover, classify, and acquire open-web sources for Pesquisa Alex while maintaining a reproducible versioned corpus. Use only after an explicit `pesquisa-alex` invocation has passed its mandatory intent audit, or when the user explicitly invokes `pesquisa-alex-discover`; otherwise suggest Pesquisa Alex and wait for authorization. Use for logged discovery or enrichment, normalized research objects, inclusion and exclusion rationale, source coverage, local snapshots, and a validated manifest.
 ---
 
-# Discover sources for Pesquisa Alex
+# Discover sources for Researchy
 
 Create or enrich an auditable discovery package. Discovery identifies candidates and sources; it does not establish decision-critical claims or produce the final recommendation.
 

@@ -3,7 +3,7 @@ name: pesquisa-alex
 description: Plan and route robust, structured research whose important conclusions must be traceable and reviewable. Run only when the user explicitly invokes `pesquisa-alex`; if the workflow merely appears useful, suggest it and wait for explicit authorization before loading or executing it. Use after invocation for consequential comparisons, landscapes, diagnostics, assessments, evidence syntheses, descriptive studies, or other investigations needing an intent audit, key questions, explicit evidence gaps, auditable discovery, atomic critical claims, audience-aware reporting, and a readiness gate. Do not use for simple fact lookup or lightweight research.
 ---
 
-# Pesquisa Alex — planning and routing
+# Researchy planning and routing
 
 Create a confirmed framework before deep investigation. Open-web work must first be captured in an authorized, versioned corpus; do not edit the production `research*` skills.
 
@@ -52,7 +52,7 @@ Resolve and read `references/contract.md` relative to this `SKILL.md` before cre
 3. Propose:
    - research objects;
    - field categories and definitions;
-   - key questions that determine whether the purpose has been answered;
+   - key questions that determine whether the purpose has been answered, with scope for outcome-level and per-item questions;
    - reporting audience, primary use, mode, detail level, and dossier preference.
 4. Ask only questions whose answers materially change scope, evidence, or output.
 5. Ask the user to confirm the objects, fields, and decisive questions. This is separate from the mandatory intent-audit confirmation.
@@ -107,6 +107,7 @@ execution_handoff:
 decision_questions:
   - question_id: Q01
     question_text: Decisive question
+    applies_to: global
 items: []
 authorized_corpus: ./corpus
 source_manifest: null
@@ -135,7 +136,7 @@ field_categories:
         required: true
 ```
 
-Use `brief`, `moderate`, or `detailed` for field `detail_level`. For reporting, use `executive`, `standard`, or `detailed`; use `report_mode: auto` unless the user confirms a specific mode. Use `required: true` only when absence must fail structural validation; never require plausible invented content.
+Declare `applies_to` for each decisive question in multi-item research. Use `global` for an overall question, `all_items` for a question that must be resolved independently for every item, or list the applicable item IDs. Use `brief`, `moderate`, or `detailed` for field `detail_level`. For reporting, use `executive`, `standard`, or `detailed`; use `report_mode: auto` unless the user confirms a specific mode. Use `required: true` only when absence must fail structural validation; never require plausible invented content.
 
 ## Follow-up skills
 

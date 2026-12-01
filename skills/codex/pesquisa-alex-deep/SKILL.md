@@ -3,7 +3,7 @@ name: pesquisa-alex-deep
 description: Execute or resume Pesquisa Alex from outline.yaml and fields.yaml against an authorized versioned corpus. Use only after an explicit `pesquisa-alex` invocation has passed its mandatory intent audit, or when the user explicitly invokes `pesquisa-alex-deep`; otherwise suggest Pesquisa Alex and wait for authorization. Use when robust research must produce per-item JSON, atomic critical claims with literal evidence and locations, explicit absence states, deterministic quote matching, and review-aware delivery gates without inheriting early discovery gaps.
 ---
 
-# Deep Pesquisa Alex
+# Deep Researchy
 
 ## Preparation
 
@@ -15,7 +15,7 @@ description: Execute or resume Pesquisa Alex from outline.yaml and fields.yaml a
 6. If `authorized_corpus` is missing or `pending_discovery`, stop and route to `pesquisa-alex-discover`.
 7. When `source_manifest` is present, require a passing discovery validation summary with `handoff_ready: true` and verify that the manifest paths resolve inside the authorized corpus.
 8. Do not cite or use unregistered external sources. When additional web evidence is needed, resolve and read `references/discover-SKILL.md`, run a recorded discovery enrichment iteration, acquire it into the authorized corpus, update the manifest and revision, revalidate with `scripts/validate_discovery.py`, and resume.
-9. Skip existing results only when they pass the experimental validator.
+9. When resuming, use the validator's per-file results and open item-level questions to keep completed work. Continue from items with incomplete or invalid results.
 
 ## Execution
 
@@ -32,7 +32,7 @@ For every item:
 7. Link every critical claim to one or more decisive questions and use role `answer`, `premise`, `counterevidence`, or `context`.
 8. Preserve emerging critical claims with `criticality_source: emerging` and a concise `criticality_reason`.
 9. Preserve counterevidence even when it weakens the likely conclusion.
-10. Copy literal evidence from one registered source and record a recoverable location.
+10. Copy literal evidence from one registered source and record its one-based line or inclusive line range in the saved snapshot.
 11. Set `quote_match` to `unchecked`; never label truth as verified.
 12. Set new semantic judgments to `unreviewed`, with `reviewed_by: null`.
 13. Save as `{output_dir}/{item_name_slug}.json`.
@@ -46,7 +46,7 @@ python3 scripts/validate_research.py \
   --write
 ```
 
-Fix structural and quote-match failures. Do not fabricate a semantic review. Model review, when explicitly requested, must use `reviewed_by.type: model` and cannot unlock `decision_ready`.
+Fix structural, source-manifest, and quote-location failures. Resolve each applicable decisive question or record a documented absence. A decisive question marked `not_searched` remains open. Do not fabricate a semantic review. Model review, when explicitly requested, must use `reviewed_by.type: model` and cannot unlock `decision_ready`.
 
 ## Completion
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Validate Pesquisa Alex artifacts without making truth claims."""
+"""Validate Researchy artifacts without making truth claims."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -13,6 +15,8 @@ from typing import Any
 import yaml
 
 ABSENCE_STATES = {"not_found", "not_searched", "not_applicable", "inconclusive"}
+ACQUIRED_STATES = ("acquired", "partial")
+MARKDOWN_HEADING = re.compile(r"^[ ]{0,3}(#{1,6})[ \t]+(.+?)\s*$")
 CLAIM_ROLES = {"answer", "premise", "counterevidence", "context"}
 SEMANTIC_STATES = {
     "full",
@@ -65,6 +69,54 @@ def nonempty(value: Any) -> bool:
 
 def normalize_quote(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).split())
+
+
+def positive_integer(value: Any) -> int | None:
+    if isinstance(value, str) and value.isascii() and value.isdecimal():
+        value = int(value)
+    return value if type(value) is int and value > 0 else None
+
+
+def evidence_excerpt(source_text: str, location: Any) -> str | None:
+    """Resolve a one-based line range or a section and paragraph in a snapshot."""
+    if not isinstance(location, dict):
+        return None
+    lines = source_text.splitlines()
+    if {"line", "line_start", "line_end"} & location.keys():
+        start = positive_integer(location.get("line_start", location.get("line")))
+        end = positive_integer(location.get("line_end", start))
+        if start is None or end is None or not start <= end <= len(lines):
+            return None
+        return "\n".join(lines[start - 1 : end])
+
+    section = location.get("section")
+    if "section" in location:
+        if not isinstance(section, str) or not normalize_quote(section):
+            return None
+        headings = [(index, MARKDOWN_HEADING.match(line)) for index, line in enumerate(lines)]
+        matches = []
+        for index, heading in headings:
+            label = re.sub(r"[ \t]+#+$", "", heading[2]) if heading else lines[index]
+            if normalize_quote(label) == normalize_quote(section):
+                matches.append((index, len(heading[1]) if heading else None))
+        if len(matches) != 1:
+            return None
+        start, level = matches[0]
+        end = next(
+            (index for index, heading in headings
+             if index > start and heading and (level is None or len(heading[1]) <= level)),
+            len(lines),
+        )
+        lines = lines[start + 1 : end]
+    if "paragraph" in location:
+        paragraph = positive_integer(location["paragraph"])
+        paragraphs = re.split(r"\n(?:[ \t]*\n)+", "\n".join(lines).strip())
+        if paragraph is None or paragraph > len(paragraphs):
+            return None
+        return paragraphs[paragraph - 1]
+    if "section" in location:
+        return "\n".join(lines)
+    return None
 
 
 def validate_reporting_config(reporting: Any) -> list[str]:
@@ -210,38 +262,130 @@ def corpus_file(corpus: Path, source_path: Any) -> Path | None:
     return candidate
 
 
+def question_scopes(
+    questions: Any, item_ids: set[str], multiple_items: bool, errors: list[str]
+) -> dict[str, set[str] | None]:
+    scopes: dict[str, set[str] | None] = {}
+    if not isinstance(questions, list):
+        errors.append("outline.decision_questions must be an array")
+        return scopes
+    for question in questions:
+        question_id = question.get("question_id") if isinstance(question, dict) else None
+        if not isinstance(question_id, str) or not nonempty(question_id):
+            errors.append("outline: decisive question must have a question_id")
+            continue
+        if question_id in scopes:
+            errors.append(f"outline: duplicate decisive question {question_id}")
+            continue
+        applies_to = question.get("applies_to")
+        if applies_to is None:
+            if multiple_items:
+                errors.append(f"outline: declare {question_id}.applies_to for multi-item research")
+            scopes[question_id] = None
+        elif applies_to == "global":
+            scopes[question_id] = None
+        elif applies_to == "all_items" and item_ids:
+            scopes[question_id] = item_ids
+        elif isinstance(applies_to, list) and applies_to and all(
+            isinstance(item, str) and item in item_ids for item in applies_to
+        ):
+            scopes[question_id] = set(applies_to)
+        else:
+            errors.append(
+                f"outline: {question_id}.applies_to must be global, all_items, "
+                "or a non-empty list of outline item IDs"
+            )
+            scopes[question_id] = None
+    return scopes
+
+
+def manifest_sources(
+    configured_path: Any, outline_dir: Path, errors: list[str]
+) -> dict[str, dict[str, Any]] | None:
+    if configured_path is None:
+        return None
+    registered: dict[str, dict[str, Any]] = {}
+    if not isinstance(configured_path, str) or not configured_path.strip():
+        errors.append("outline.source_manifest must be a manifest path or null")
+        return registered
+    try:
+        manifest = load_json(outline_dir / configured_path)
+    except (OSError, ValueError) as error:
+        errors.append(f"source manifest could not be read: {error}")
+        return registered
+    sources = manifest.get("sources")
+    if not isinstance(sources, list) or not sources:
+        errors.append("source manifest must list sources")
+        return registered
+    for source in sources:
+        source_id = source.get("source_id") if isinstance(source, dict) else None
+        if not isinstance(source_id, str) or not nonempty(source_id):
+            errors.append("source manifest contains a source without an ID")
+        elif source_id in registered:
+            errors.append(f"source manifest contains duplicate source ID {source_id}")
+        else:
+            registered[source_id] = source
+    return registered
+
+
+def verify_source(
+    source_id: str, path: Path, corpus: Path, raw: bytes,
+    registered: dict[str, dict[str, Any]] | None,
+) -> str | None:
+    if registered is None:
+        return None
+    entry = registered.get(source_id)
+    if entry is None:
+        return f"source {source_id}: not registered in the source manifest"
+    if entry.get("acquisition_status") not in ACQUIRED_STATES:
+        return f"source {source_id}: manifest does not record an acquired snapshot"
+    if corpus_file(corpus, entry.get("local_path")) != path:
+        return f"source {source_id}: corpus path differs from the source manifest"
+    if entry.get("sha256") != hashlib.sha256(raw).hexdigest():
+        return f"source {source_id}: SHA-256 differs from the source manifest"
+    return None
+
+
 def validate(
     outline: dict[str, Any],
     fields: dict[str, Any],
     result_paths: list[Path],
     corpus: Path,
     write: bool,
+    *,
+    outline_dir: Path | None = None,
 ) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
     errors.extend(validate_intent_audit(outline))
     errors.extend(validate_execution_handoff(outline))
     errors.extend(validate_reporting_config(outline.get("reporting")))
-    question_ids = {
-        q.get("question_id")
-        for q in outline.get("decision_questions", [])
-        if isinstance(q, dict) and nonempty(q.get("question_id"))
-    }
-    if not question_ids:
-        errors.append("outline: no decisive questions")
-
     required_fields = {
         spec["name"] for spec in field_specs(fields) if spec.get("required") is True
     }
     outline_item_ids = {
         item.get("item_id")
         for item in outline.get("items", [])
-        if isinstance(item, dict) and nonempty(item.get("item_id"))
+        if isinstance(item, dict)
+        and isinstance(item.get("item_id"), str)
+        and nonempty(item["item_id"])
     }
+    scopes = question_scopes(
+        outline.get("decision_questions", []), outline_item_ids,
+        len(outline_item_ids) > 1 or len(result_paths) > 1, errors,
+    )
+    if not scopes:
+        errors.append("outline: no decisive questions")
+    required_questions = {
+        (question_id, item_id)
+        for question_id, items in scopes.items()
+        for item_id in (items if items is not None else {None})
+    }
+    registered = manifest_sources(outline.get("source_manifest"), outline_dir or Path.cwd(), errors)
     seen_items: set[str] = set()
     seen_claims: set[str] = set()
-    answered_questions: set[str] = set()
-    closed_questions: set[str] = set()
+    resolved_questions: set[tuple[str, str | None]] = set()
+    unsearched_questions: set[tuple[str, str | None]] = set()
     claim_count = 0
     human_reviewed_count = 0
     passed_quote_count = 0
@@ -251,8 +395,9 @@ def validate(
         data = load_json(result_path)
         file_errors: list[str] = []
         item_id = data.get("item_id")
-        if not nonempty(item_id):
+        if not isinstance(item_id, str) or not nonempty(item_id):
             file_errors.append("missing item_id")
+            item_id = None
         elif item_id in seen_items:
             file_errors.append(f"duplicate item_id {item_id}")
         elif outline_item_ids and item_id not in outline_item_ids:
@@ -278,14 +423,14 @@ def validate(
         if not isinstance(sources, list):
             file_errors.append("sources must be an array")
             sources = []
-        source_map: dict[str, Path] = {}
+        source_map: dict[str, str] = {}
         for source in sources:
             if not isinstance(source, dict):
                 file_errors.append("source entry must be an object")
                 continue
             source_id = source.get("source_id")
             path = corpus_file(corpus, source.get("path"))
-            if not nonempty(source_id):
+            if not isinstance(source_id, str) or not nonempty(source_id):
                 file_errors.append("source missing source_id")
             elif source_id in source_map:
                 file_errors.append(f"duplicate source_id {source_id}")
@@ -294,7 +439,15 @@ def validate(
             elif not path.is_file():
                 file_errors.append(f"source {source_id}: file not found in corpus")
             else:
-                source_map[source_id] = path
+                try:
+                    raw = path.read_bytes()
+                except OSError as error:
+                    file_errors.append(f"source {source_id}: could not read corpus file: {error}")
+                    continue
+                if error := verify_source(source_id, path, corpus, raw, registered):
+                    file_errors.append(error)
+                    continue
+                source_map[source_id] = raw.decode("utf-8", errors="replace")
 
         dispositions = data.get("question_dispositions", [])
         if not isinstance(dispositions, list):
@@ -306,12 +459,21 @@ def validate(
                 continue
             qid = disposition.get("question_id")
             status = disposition.get("status")
-            if qid not in question_ids:
+            if not isinstance(qid, str) or qid not in scopes:
                 file_errors.append(f"disposition references unknown question {qid}")
-            if status not in ABSENCE_STATES:
+                continue
+            if not isinstance(status, str) or status not in ABSENCE_STATES:
                 file_errors.append(f"question {qid}: invalid absence status {status}")
-            if qid in question_ids and status in ABSENCE_STATES:
-                closed_questions.add(qid)
+                continue
+            key = (qid, item_id if scopes[qid] is not None else None)
+            if key not in required_questions:
+                file_errors.append(f"question {qid}: disposition is outside its item scope")
+            elif status == "not_searched":
+                unsearched_questions.add(key)
+            elif not isinstance(disposition.get("notes"), str) or not nonempty(disposition["notes"]):
+                file_errors.append(f"question {qid}: explicit absence requires notes")
+            else:
+                resolved_questions.add(key)
 
         claims = data.get("critical_claims", [])
         if not isinstance(claims, list):
@@ -339,11 +501,11 @@ def validate(
             if claim.get("claim_role") not in CLAIM_ROLES:
                 file_errors.append(f"{prefix}: invalid claim_role")
             linked_questions = claim.get("decision_question_ids", [])
-            if (
-                not isinstance(linked_questions, list)
-                or not linked_questions
-                or any(qid not in question_ids for qid in linked_questions)
-            ):
+            valid_links = (
+                isinstance(linked_questions, list) and bool(linked_questions)
+                and all(isinstance(qid, str) and qid in scopes for qid in linked_questions)
+            )
+            if not valid_links:
                 file_errors.append(f"{prefix}: invalid decisive-question references")
             if claim.get("criticality_source") not in {"brief", "emerging"}:
                 file_errors.append(f"{prefix}: invalid criticality_source")
@@ -355,30 +517,25 @@ def validate(
             source_id = claim.get("source_id")
             quote = claim.get("evidence_quote")
             location = claim.get("evidence_location")
-            if source_id not in source_map:
+            if not isinstance(source_id, str) or source_id not in source_map:
                 file_errors.append(f"{prefix}: unknown source_id {source_id}")
                 quote_passed = False
             elif not isinstance(quote, str) or not normalize_quote(quote):
                 file_errors.append(f"{prefix}: missing evidence_quote")
                 quote_passed = False
             else:
-                source_text = source_map[source_id].read_text(
-                    encoding="utf-8", errors="replace"
-                )
-                quote_passed = normalize_quote(quote) in normalize_quote(source_text)
-                if not quote_passed:
-                    file_errors.append(f"{prefix}: literal normalized quote not found")
+                excerpt = evidence_excerpt(source_map[source_id], location)
+                quote_passed = excerpt is not None and normalize_quote(quote) in normalize_quote(excerpt)
+                if excerpt is None:
+                    file_errors.append(f"{prefix}: evidence_location does not resolve in the source")
+                elif not quote_passed:
+                    file_errors.append(f"{prefix}: literal normalized quote not found at evidence_location")
             new_match = "passed" if quote_passed else "failed"
             if claim.get("quote_match") != new_match:
                 claim["quote_match"] = new_match
                 changed = True
             if quote_passed:
                 passed_quote_count += 1
-            if not isinstance(location, dict) or not any(
-                nonempty(value) for value in location.values()
-            ):
-                file_errors.append(f"{prefix}: missing recoverable evidence_location")
-
             semantic = claim.get("semantic_support")
             reviewer = claim.get("reviewed_by")
             if semantic not in SEMANTIC_STATES:
@@ -413,9 +570,15 @@ def validate(
             if (
                 claim.get("claim_role") == "answer"
                 and semantic in {"full", "partial"}
-                and isinstance(linked_questions, list)
+                and quote_passed
+                and valid_links
             ):
-                answered_questions.update(linked_questions)
+                for qid in linked_questions:
+                    key = (qid, item_id if scopes[qid] is not None else None)
+                    if key in required_questions:
+                        resolved_questions.add(key)
+                    else:
+                        file_errors.append(f"{prefix}: answer to {qid} is outside its item scope")
 
         if write and changed:
             result_path.write_text(
@@ -433,7 +596,8 @@ def validate(
         )
 
     unresolved_questions = sorted(
-        question_ids - answered_questions - closed_questions
+        (required_questions - resolved_questions) | unsearched_questions,
+        key=lambda key: (key[0], key[1] or ""),
     )
     missing_result_items = sorted(outline_item_ids - seen_items)
     if missing_result_items:
@@ -442,8 +606,8 @@ def validate(
         )
     if unresolved_questions:
         errors.append(
-            "decisive questions without supported answer or explicit absence: "
-            + ", ".join(unresolved_questions)
+            "decisive questions without supported answer or resolved absence: "
+            + ", ".join(f"{qid} ({item})" if item else qid for qid, item in unresolved_questions)
         )
     if not result_paths:
         errors.append("no result JSON files found")
@@ -478,7 +642,10 @@ def validate(
             "quote_match_passed": passed_quote_count,
             "human_reviewed": human_reviewed_count,
         },
-        "unresolved_question_ids": unresolved_questions,
+        "unresolved_question_ids": sorted({qid for qid, _ in unresolved_questions}),
+        "unresolved_question_items": [
+            {"question_id": qid, "item_id": item} for qid, item in unresolved_questions
+        ],
         "errors": errors,
         "warnings": warnings,
         "files": file_summaries,
@@ -487,7 +654,7 @@ def validate(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Validate Pesquisa Alex structure and literal quotes"
+        description="Validate Researchy structure, sources, and literal quotes"
     )
     parser.add_argument("--outline", type=Path, required=True)
     parser.add_argument("--fields", type=Path, required=True)
@@ -513,7 +680,9 @@ def main() -> int:
         for path in args.results.glob("*.json")
         if path.name != "validation-summary.json"
     )
-    summary = validate(outline, fields, result_paths, corpus, args.write)
+    summary = validate(
+        outline, fields, result_paths, corpus, args.write, outline_dir=args.outline.parent,
+    )
     rendered = json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
     if args.write:
         args.results.mkdir(parents=True, exist_ok=True)

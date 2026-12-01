@@ -1,4 +1,4 @@
-# Pesquisa Alex — shared research contract
+# Researchy shared research contract
 
 This file is the single source of truth for all experimental entry points.
 
@@ -26,7 +26,9 @@ The corpus is versioned, not permanently closed. Deep research may request a rec
 
 ## Decisive questions
 
-Define key questions that determine whether the research purpose has been answered. They may support a decision, explanation, assessment, synthesis, or descriptive account. Each critical claim must reference at least one valid `question_id` and declare one role:
+Define key questions that determine whether the research purpose has been answered. They may support a decision, explanation, assessment, synthesis, or descriptive account. In `outline.decision_questions`, set `applies_to: global` for an overall question, `applies_to: all_items` when every retained item needs a separate result, or list the applicable item IDs under `applies_to`. Declare this scope for each decisive question in multi-item research. Single-item outlines without `applies_to` still work. For existing multi-item outlines, record the scope of each existing question before validating again.
+
+Each critical claim must reference at least one valid `question_id` and declare one role:
 
 - `answer`: directly answers the question;
 - `premise`: is required to support an answer;
@@ -47,7 +49,7 @@ A critical claim contains one verifiable proposition. Split a sentence when part
   "criticality_source": "brief",
   "source_id": "S03",
   "evidence_quote": "Literal excerpt from the source",
-  "evidence_location": {"section": "Results", "paragraph": 4},
+  "evidence_location": {"line_start": 12, "line_end": 14},
   "quote_match": "unchecked",
   "semantic_support": "unreviewed",
   "reviewed_by": null,
@@ -61,7 +63,11 @@ Use `criticality_source: brief` for planned critical claims. Use `emerging` only
 
 ### Deterministic provenance
 
-The validator checks source IDs, corpus paths, literal normalized quote presence, recoverable locations, internal references, and non-empty critical fields. It writes `quote_match: passed|failed`. Call this quote matching or structural validation, never truth verification.
+The validator checks source IDs, corpus paths, internal references, and non-empty critical fields. It resolves `evidence_location` and looks for the literal normalized quote within that span. It writes `quote_match: passed|failed`. Call this quote matching or structural validation, never truth verification.
+
+Use one-based snapshot line numbers. Record a single `line`, or give an inclusive `line_start` and `line_end`. An existing `section` and `paragraph` works when the section is uniquely identifiable and the quote occurs in the stated paragraph. Count paragraphs as blank-line-separated blocks. Replace an unresolved older location with a line location from the saved snapshot.
+
+When `outline.source_manifest` is set, resolve it relative to `outline.yaml`. The result validator checks each referenced source against its registered ID, acquired snapshot path, and SHA-256. The same checks apply when preparing the report. For an authorized local corpus without a manifest, the validator checks the file and the quote at its location.
 
 Normalization may collapse whitespace and apply Unicode normalization. It must not paraphrase, remove words, or use semantic similarity.
 
@@ -81,7 +87,7 @@ Every reviewed claim must include:
 ```json
 {
   "type": "human",
-  "id": "alex",
+  "id": "reviewer-id",
   "protocol": "single_human_source_masked",
   "reviewed_at": "2026-07-17"
 }
@@ -98,7 +104,7 @@ Use one of:
 - `not_applicable`: question or field does not apply;
 - `inconclusive`: relevant material exists but does not permit a conclusion.
 
-Represent decisive-question disposition in each result:
+Record a disposition in each applicable result when the question lacks a supported answer. Record global dispositions in the relevant result:
 
 ```json
 {
@@ -108,7 +114,7 @@ Represent decisive-question disposition in each result:
 }
 ```
 
-Do not silently omit these states from reports.
+Give notes describing the scope checked, the reason a question is inapplicable, or the limitation behind an inconclusive result. Preserve material gaps in the report. A decisive `not_searched` marks work still pending and keeps that question open.
 
 ## Result envelope
 
@@ -135,7 +141,7 @@ Assign `draft` if any critical claim:
 - lacks human semantic review;
 - is `irrelevant` or `contradicted` but presented as established;
 
-or if a decisive question has neither a supported answer nor an explicit absence disposition.
+or if a decisive question has neither a supported answer nor a resolved absence with notes. For an item-scoped question, apply this to every applicable result. A decisive `not_searched`, mismatched source snapshot, or unresolved citation location keeps the delivery in `draft`.
 
 Assign `decision_ready` only when all critical claims have `quote_match: passed` and human semantic review; partial, inconclusive, and conflicting claims are qualified; every decisive question is answered or explicitly closed; and critical limitations are visible.
 

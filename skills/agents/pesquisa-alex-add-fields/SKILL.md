@@ -3,7 +3,7 @@ name: pesquisa-alex-add-fields
 description: Add or refine field definitions in a Pesquisa Alex fields.yaml without weakening its critical-claim evidence contract. Use only within an explicitly authorized Pesquisa Alex run or when the user explicitly invokes `pesquisa-alex-add-fields`; otherwise suggest Pesquisa Alex and wait for authorization.
 ---
 
-# Add Pesquisa Alex fields
+# Add Researchy fields
 
 1. Locate the relevant `fields.yaml` under the current project. If more than one exists, ask which one to use.
 2. Read applicable `AGENTS.md` files, the selected fields file, its paired `outline.yaml` when present, and `references/contract.md` relative to this `SKILL.md`.

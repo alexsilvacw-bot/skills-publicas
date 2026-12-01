@@ -1,0 +1,26 @@
+{
+  "status": "saturated",
+  "saturation_reached": true,
+  "candidates": [
+    {
+      "candidate_id": "I01",
+      "name": "Atlas Reports",
+      "normalized_name": "Atlas Reports",
+      "classification": "direct",
+      "rationale": "The fictional saved-report documentation is in the corpus.",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "candidate_id": "I02",
+      "name": "Harbor Reports",
+      "normalized_name": "Harbor Reports",
+      "classification": "direct",
+      "rationale": "The fictional saved-report documentation is in the corpus.",
+      "source_ids": [
+        "S02"
+      ]
+    }
+  ]
+}

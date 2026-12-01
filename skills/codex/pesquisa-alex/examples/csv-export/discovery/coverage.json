@@ -1,0 +1,26 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "I01",
+      "capabilities": {
+        "REPORTING": {
+          "status": "supported",
+          "source_ids": [
+            "S01"
+          ]
+        }
+      }
+    },
+    {
+      "candidate_id": "I02",
+      "capabilities": {
+        "REPORTING": {
+          "status": "supported",
+          "source_ids": [
+            "S02"
+          ]
+        }
+      }
+    }
+  ]
+}

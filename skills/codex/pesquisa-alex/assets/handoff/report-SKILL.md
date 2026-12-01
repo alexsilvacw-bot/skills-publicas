@@ -70,7 +70,7 @@ Use natural labels derived from `fields.yaml`. Do not dump raw JSON or expose in
 - Present only `full` support as established by the registered evidence.
 - Qualify `partial` and `inconclusive` support.
 - Never synthesize `irrelevant` or `contradicted` claims as established facts.
-- Keep the report in `draft` when claims are unreviewed, but explain this once in plain language.
+- If validation returns `draft`, explain the specific reason in plain language. A decisive question still to be researched remains open. Keep applicable item gaps visible, even when another item supplies evidence.
 - Do not equate `unreviewed` with unsupported. Distinguish located evidence from semantic review.
 - Keep automated or model-assisted review distinguishable from human review without naming or assuming a particular system.
 - Do not hide nulls, empty values, legacy uncertainty markers, or explicit absence states. Summarize material gaps and preserve the exhaustive register in the appendix.
