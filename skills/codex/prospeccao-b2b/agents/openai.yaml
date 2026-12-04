@@ -1,4 +1,0 @@
-interface:
-  display_name: "B2B Prospecting Planner (with Apollo)"
-  short_description: "Plan and qualify B2B prospect lists with Apollo"
-  default_prompt: "Use $prospeccao-b2b to define my ideal customer profile, choose sources including Apollo where useful, and plan a qualified list of accounts and contacts."
